@@ -1,0 +1,104 @@
+/*
+ * 見本版の案内の帯と知らせ（demo/DemoBanner.tsx）。色は app/globals.css のものに合わせる。
+ * 本番の Tailwind の書き出しを変えないよう、ここでは Tailwind のクラスを使わずに書く。
+ */
+
+.demo-banner {
+  border-bottom: 1px solid #2f3336;
+  background: #16181c;
+  color: #e7e9ea;
+}
+
+.demo-banner__inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
+.demo-banner__text {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.demo-banner__reset {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid #536471;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.demo-banner__reset:hover {
+  background: #1d1f23;
+}
+
+.demo-banner__reset:focus-visible {
+  outline: 2px solid #1d9bf0;
+  outline-offset: 2px;
+}
+
+/* 知らせ。投稿の画面（z-index 50）より上に出す */
+.demo-notice-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.demo-notice {
+  max-width: 36rem;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: #1d9bf0;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/*
+ * 帯は本番の画面の上に普通に並べる。本番の画面は「画面の高さいっぱい」（min-h-screen・h-screen）で作られているので、
+ * そのままでは帯の分だけ縦にはみ出し、中身が短い画面でもスクロールできてしまう。
+ * 高さを数字で引かずに、次のようにして画面に収める。
+ * - 3つの列の入れ物：画面の高さいっぱいの代わりに、帯の下の残りを埋める（body は縦に並べる flex）
+ * - 左のメニューと右の欄：画面の高さに固定する代わりに、列の高さに合わせて伸び、画面の高さで止まる
+ */
+body:has(> .demo-banner) > .min-h-screen {
+  min-height: 0;
+  flex: 1 0 auto;
+}
+
+body:has(> .demo-banner) > .min-h-screen > aside.h-screen {
+  height: auto;
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
+/* ログインなどの URL に来たときに、ホームへ移すまでのあいだに出す文 */
+.demo-redirect {
+  padding: 40px 16px;
+  color: #71767b;
+  text-align: center;
+}

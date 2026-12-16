@@ -1,0 +1,20 @@
+// 見本版（npm run build:demo の dist-demo/）を Cloudflare Workers の静的な置き場で公開する設定。
+// 公開: npm run deploy:demo（本番の Vercel とは別。sns-demo.<アカウント>.workers.dev に出る）
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sns-demo",
+  "compatibility_date": "2026-12-10",
+  // /post/〜・/profile/〜 を、書き出した仮の URL のファイルで返す小さな Worker
+  "main": "./demo/worker.js",
+  "assets": {
+    "directory": "./dist-demo",
+    "binding": "ASSETS",
+    // ブラウザで URL を直接開いたとき（Sec-Fetch-Mode: navigate）は、置き場が Worker を通さずに 404.html を返してしまう。
+    // そこで、この 2 つの URL では先に Worker を動かす（仮の URL や /profile/edit は Worker がそのまま置き場に渡す）
+    "run_worker_first": ["/post/*", "/profile/*"],
+    // /search のような URL で search.html を返す
+    "html_handling": "auto-trailing-slash",
+    // ない URL には、書き出した 404.html を返す
+    "not_found_handling": "404-page"
+  }
+}
