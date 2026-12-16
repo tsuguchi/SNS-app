@@ -1,0 +1,27 @@
+{
+  // 見本版（npm run build:demo）の型の検査に使う設定（next.config.ts の typescript.tsconfigPath）。
+  // Firebase の SDK と lib/firebase・lib/featureFlags を、見本版で差し替える demo/ のものに向ける（next.config.ts の
+  // DEMO_ALIASES と同じ）。本番のコードがそのまま見本用のモジュールの型に合うかを、ここで確かめる
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/lib/firebase": ["./demo/lib/firebase"],
+      "@/lib/featureFlags": ["./demo/lib/featureFlags"],
+      "firebase/app": ["./demo/firebase/app"],
+      "firebase/auth": ["./demo/firebase/auth"],
+      "firebase/firestore": ["./demo/firebase/firestore"],
+      "firebase/storage": ["./demo/firebase/storage"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "dist-demo/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}

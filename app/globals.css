@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* 見本版（npm run build:demo）だけで使うファイルは、本番の Tailwind のクラスを探す対象から外す（本番の CSS を変えないため） */
+@source not "../demo";
+@source not "../scripts/demo*";
+@source not "../*.demo.*";
+
 :root {
   --background: #000000;
   --foreground: #e7e9ea;

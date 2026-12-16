@@ -157,6 +157,51 @@ http://localhost:3000
 
 ---
 
+## 見本版(ログインなしで試せる版)
+
+アカウントを作らずに、すべての画面を触れる版です。開くと「ゲスト」としてホームのタイムラインが開きます。入力した内容(投稿・画像・いいね・フォロー・プロフィール)はブラウザの `localStorage`(キー `sns-demo:v1`)にだけ保存され、Firebase にもどこにも送られません。
+
+- 見本のデータ: 架空の 6 人とゲストの投稿 約 40 件(返信・引用・画像付きを含む)、いいね・フォロー・通知(未読 3 件)。日時はすべて開いた時刻が基準です。画像は写真ではなく、プログラムで描いた絵です([demo/art.ts](demo/art.ts))。
+- 架空の人の反応: ゲストが投稿すると、数秒〜十数秒あとに、ときどき誰かがいいねや短い返信を返し、通知がその場で届きます。返信先の人がいいねしたり、フォローを返したりすることもあります(毎回ではありません)。
+- 画面の上に案内の帯があり、[最初の状態に戻す] で入力した内容を消して見本の状態に戻せます。
+
+### 作り方
+
+```bash
+npm run dev:demo     # 開発用サーバー(ポートを変えるときは npm run dev:demo -- -p 5312)
+npm run build:demo   # dist-demo/ に静的なファイルを書き出す
+npm run check:demo   # 見本用の置き場を Node で確かめる(投稿・いいね・通知・架空の人の反応・最初の状態に戻す など)
+```
+
+`build:demo` は書き出したあと、`dist-demo/` に Firebase の SDK や接続先(`firebase`・`googleapis`・`identitytoolkit`・`firestore`)が入っていないかを確かめ、入っていれば失敗します(本番のコードの名前 `firebaseUser` だけは数えません)。
+
+### 公開のしかた
+
+```bash
+npm run deploy:demo  # build:demo のあと、Cloudflare Workers の sns-demo に出す(wrangler.demo.jsonc)
+```
+
+初めてのときは `npx wrangler login` で Cloudflare にログインしてください。本番(Vercel)とは別の場所に出ます。
+
+### 本番との違い
+
+| | 本番 | 見本版 |
+|---|---|---|
+| ログイン・新規登録・パスワード再設定 | メール + パスワード | なし(開くとゲストで入る。`/login`・`/forgot-password` はホームへ移る) |
+| ログアウト | できる | ボタンはあるが、押すと「見本版では使えません」と出る |
+| データの置き場 | Firestore | このブラウザの `localStorage` だけ |
+| 画像の投稿・アバター画像 | 機能フラグ(`NEXT_PUBLIC_STORAGE_ENABLED`)が true のときだけ | いつも使える。ブラウザの中で小さくして保存する(保存できる量を超えたら、そう知らせる) |
+| 画面の上 | — | 案内の帯と [最初の状態に戻す] ボタン |
+
+### 仕組み
+
+- `NEXT_PUBLIC_DEMO=1` のときだけ、[next.config.ts](next.config.ts) が `firebase/app`・`firebase/auth`・`firebase/firestore`・`firebase/storage` と `lib/firebase.ts`・`lib/featureFlags.ts` を、[demo/](demo/) の同じ名前のモジュールに差し替えます。[demo/firebase/firestore.ts](demo/firebase/firestore.ts) は、アプリが使うクエリ・書き込み・購読(`onSnapshot`)をブラウザの中で動かす小さなデータベースです。画面と `lib/` のコードは本番のものをそのまま使います。
+- [tsconfig.demo.json](tsconfig.demo.json) で、本番のコード全体が見本用のモジュールの型に合うかを確かめます(`build:demo` の型の検査)。本番で Firebase の別の機能を使い始めたら、`demo/firebase/` にも足してください。
+- 見本版のときだけ、[scripts/demo-loader.cjs](scripts/demo-loader.cjs) がいくつかの画面のファイルを変えます。タブの題と案内の帯(`app/layout.tsx`)、ログインなどの画面をホームへ移す画面に、投稿とプロフィールの画面(`/post/[id]`・`/profile/[username]`)を静的に書き出せる形に。投稿とプロフィールは仮の URL(`/post/_`・`/profile/_`)で 1 つだけ書き出し、本番の画面に URL の ID・名前を渡します。公開先では [demo/worker.js](demo/worker.js) が、ほかの ID・名前の URL にもそのファイルを返します。
+- 本番の CSS を変えないよう、[app/globals.css](app/globals.css) で `demo/` などの見本版だけのファイルを Tailwind の対象から外しています。
+
+---
+
 ## プロジェクト構成
 
 ```
