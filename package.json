@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "emulators": "firebase emulators:start --only auth,firestore,storage,ui",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "dev:demo": "node scripts/demo.mjs dev",
+    "build:demo": "node scripts/demo.mjs build",
+    "deploy:demo": "npm run build:demo && wrangler deploy --config wrangler.demo.jsonc",
+    "check:demo": "tsx --tsconfig tsconfig.demo.json scripts/demo-check.ts"
   },
   "dependencies": {
     "firebase": "^12.12.1",
@@ -27,6 +31,7 @@
     "firebase-tools": "^15.16.0",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.174.0"
   }
 }

@@ -20,6 +20,10 @@ next-env.d.ts
 build/
 dist/
 
+# 見本版の書き出し（npm run build:demo）と wrangler の作業ファイル
+/dist-demo/
+/.wrangler/
+
 # misc
 .DS_Store
 *.pem

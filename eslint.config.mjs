@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 見本版の書き出し（npm run build:demo）と wrangler の作業ファイル
+    "dist-demo/**",
+    ".wrangler/**",
   ]),
 ]);
 
