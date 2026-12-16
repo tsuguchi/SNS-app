@@ -35,7 +35,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="border-r border-border p-3 flex flex-col gap-2 sticky top-0 h-screen min-w-[220px]">
+    <aside className="border-r border-border p-3 hidden md:flex flex-col gap-2 sticky top-0 h-screen min-w-[220px]">
       <h1 className="text-xl font-extrabold text-primary px-4 pt-2">SNS-app</h1>
       <nav className="flex flex-col gap-1 mt-3">
         {navItem('/', '🏠 ホーム')}
