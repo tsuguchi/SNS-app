@@ -159,7 +159,7 @@ http://localhost:3000
 
 ## 見本版(ログインなしで試せる版)
 
-アカウントを作らずに、すべての画面を触れる版です。開くと「ゲスト」としてホームのタイムラインが開きます。入力した内容(投稿・画像・いいね・フォロー・プロフィール)はブラウザの `localStorage`(キー `sns-demo:v1`)にだけ保存され、Firebase にもどこにも送られません。
+アカウントを作らずに、すべての画面を触れる版です。開くと「ゲスト」としてホームのタイムラインが開きます。入力した内容(投稿・いいね・フォロー・プロフィール)はブラウザの `localStorage`(キー `sns-demo:v1`)にだけ保存され、Firebase にもどこにも送られません。
 
 - 見本のデータ: 架空の 6 人とゲストの投稿 約 40 件(返信・引用・画像付きを含む)、いいね・フォロー・通知(未読 3 件)。日時はすべて開いた時刻が基準です。画像は写真ではなく、プログラムで描いた絵です([demo/art.ts](demo/art.ts))。
 - 架空の人の反応: ゲストが投稿すると、数秒〜十数秒あとに、ときどき誰かがいいねや短い返信を返し、通知がその場で届きます。返信先の人がいいねしたり、フォローを返したりすることもあります(毎回ではありません)。
@@ -174,6 +174,7 @@ npm run check:demo   # 見本用の置き場を Node で確かめる(投稿・�
 ```
 
 `build:demo` は書き出したあと、`dist-demo/` に Firebase の SDK や接続先(`firebase`・`googleapis`・`identitytoolkit`・`firestore`)が入っていないかを確かめ、入っていれば失敗します(本番のコードの名前 `firebaseUser` だけは数えません)。
+最後に、公開先ですべての応答に付ける見出しの `dist-demo/_headers` を置きます。読み込み先と通信先を自分の場所だけに絞る Content-Security-Policy などで、中身は [demo/security-headers.mjs](demo/security-headers.mjs) にあります。
 
 ### 公開のしかた
 
@@ -190,7 +191,7 @@ npm run deploy:demo  # build:demo のあと、Cloudflare Workers の sns-demo �
 | ログイン・新規登録・パスワード再設定 | メール + パスワード | なし(開くとゲストで入る。`/login`・`/forgot-password` はホームへ移る) |
 | ログアウト | できる | ボタンはあるが、押すと「見本版では使えません」と出る |
 | データの置き場 | Firestore | このブラウザの `localStorage` だけ |
-| 画像の投稿・アバター画像 | 機能フラグ(`NEXT_PUBLIC_STORAGE_ENABLED`)が true のときだけ | いつも使える。ブラウザの中で小さくして保存する(保存できる量を超えたら、そう知らせる) |
+| 画像の投稿・アバター画像 | 機能フラグ(`NEXT_PUBLIC_STORAGE_ENABLED`)が true のときだけ | 今の本番に合わせて出さない([demo/lib/featureFlags.ts](demo/lib/featureFlags.ts) を true にすると、ブラウザの中で小さくして保存する形で使える)。見本のデータの画像付きの投稿は表示する |
 | 画面の上 | — | 案内の帯と [最初の状態に戻す] ボタン |
 
 ### 仕組み

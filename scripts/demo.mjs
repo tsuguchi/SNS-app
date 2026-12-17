@@ -3,13 +3,14 @@
 //
 //   node scripts/demo.mjs dev [next dev の引数]   開発用のサーバー
 //   node scripts/demo.mjs build                   dist-demo/ に静的なファイルを書き出し、先読み用のファイル名を直して、
-//                                                 Firebase が入っていないか確かめる
+//                                                 Firebase が入っていないか確かめ、公開用の _headers を置く
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { headersFile } from "../demo/security-headers.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");
@@ -101,6 +102,8 @@ if (command === "dev") {
     const renamed = flattenSegmentDirs(OUT_DIR);
     if (renamed > 0) console.log(`先読み用のファイル ${renamed} 個の名前を、Next.js が読みに来る名前に直しました。`);
     status = checkNoFirebase();
+    // 公開する場所（Cloudflare Workers）で、すべての応答に安全のための見出しを付ける（demo/security-headers.mjs）
+    if (status === 0) writeFileSync(join(OUT_DIR, "_headers"), headersFile());
   }
 } else {
   console.error("使い方: node scripts/demo.mjs dev|build");
